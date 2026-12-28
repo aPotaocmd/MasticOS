@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MasticOS Handbook</title>
+<style>
+  body { font-family: monospace; background: #111; color: #eee; max-width: 40em; margin: auto; padding: 1em; }
+  h1, h2, a { color: #7f7; }
+  pre { background: #222; padding: 1em; overflow-x: auto; }
+</style>
+</head>
+<body>
+<p><a href="index.html">Home</a> | <a href="download.html">Download</a></p>
+<h1>MasticOS Handbook</h1>
+<p>For 64-bit UEFI PCs with Secure Boot off. These steps are untested, so try them in a virtual machine first.</p>
+<p><b>WARNING: this erases the whole disk you choose. Back up your files first.</b></p>
+<p>Run these from the MasticOS live USB, in one terminal.</p>
+
+<h2>Stage 1: Root and internet</h2>
+<pre>sudo -i
+ping -c 3 linuxmint.com
+(Wi-Fi: run nmtui)</pre>
+
+<h2>Stage 2: Choose the disk</h2>
+<pre>lsblk
+DISK=/dev/sdX
+P1=${DISK}1
+P2=${DISK}2
+(Replace sdX. NVMe uses p1 and p2, like /dev/nvme0n1p1)</pre>
+
+<h2>Stage 3: Partition (ERASES DISK)</h2>
+<pre>parted -s $DISK mklabel gpt mkpart ESP fat32 1MiB 513MiB set 1 esp on mkpart root ext4 513MiB 100%</pre>
+
+<h2>Stage 4: Format</h2>
+<pre>mkfs.fat -F32 $P1
+mkfs.ext4 $P2</pre>
+
+<h2>Stage 5: Mount</h2>
+<pre>mount $P2 /mnt</pre>
+
+<h2>Stage 6: Copy MasticOS</h2>
+<pre>unsquashfs -f -d /mnt /cdrom/casper/filesystem.squashfs
+cp /cdrom/casper/vmlinuz /mnt/boot/vmlinuz-$(uname -r)
+mkdir -p /mnt/boot/efi
+mount $P1 /mnt/boot/efi</pre>
