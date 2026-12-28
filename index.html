@@ -6,26 +6,648 @@
 <title>MasticOS</title>
 <meta name="description" content="MasticOS is a lightweight Linux Mint-based OS with the fucts kernel and a Lynx handbook on tty1.">
 <style>
-  body { font-family: monospace; background: #111; color: #eee; max-width: 40em; margin: auto; padding: 1em; }
-  h1, h2, a { color: #7f7; }
+  :root {
+    --mastic-green: #2d8a54;
+    --mastic-gold: #d4af37;
+    --mastic-cream: #f9f7f0;
+    --ink: #1e2230;
+    --muted: #6c7285;
+    --bg: #f5f6fb;
+    --card: #ffffff;
+    --border: #e6e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .frame {
+    max-width: 1040px;
+    margin: 24px auto;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(20, 22, 34, 0.14);
+  }
+
+  /* Mastic Gum Wrapper Banner */
+  .hero {
+    position: relative;
+    background: #143e26;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.12) 0px, rgba(212, 175, 55, 0.12) 2px, transparent 2px, transparent 12px),
+      repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.12) 0px, rgba(212, 175, 55, 0.12) 2px, transparent 2px, transparent 12px),
+      radial-gradient(circle at center, rgba(32, 94, 58, 0.95) 0%, #102e1c 100%);
+    color: #fff;
+    padding: 20px 36px 84px;
+    border-bottom: 6px solid var(--mastic-gold);
+    overflow: hidden;
+  }
+  .hero.compact { padding-bottom: 36px; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 10px;
+    background:
+      linear-gradient(135deg, var(--mastic-gold) 25%, transparent 25%) -5px 0,
+      linear-gradient(225deg, var(--mastic-gold) 25%, transparent 25%) -5px 0;
+    background-size: 10px 10px;
+    opacity: 0.85;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 8px;
+    background:
+      linear-gradient(45deg, var(--mastic-gold) 25%, transparent 25%) -5px 0,
+      linear-gradient(315deg, var(--mastic-gold) 25%, transparent 25%) -5px 0;
+    background-size: 10px 10px;
+    opacity: 0.85;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Mastic Gum Wrapper Logo */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .logo-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 28px;
+    background: #f9f7f0;
+    border: 2px solid var(--mastic-gold);
+    border-radius: 4px;
+    position: relative;
+    padding: 2px 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3), inset 0 0 2px rgba(212,175,55,0.5);
+    font-family: "Georgia", serif;
+    font-weight: 800;
+    font-size: 9px;
+    color: #143e26;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+  .logo-wrapper::before, .logo-wrapper::after {
+    content: "";
+    position: absolute;
+    top: -2px; bottom: -2px; width: 4px;
+    background:
+      linear-gradient(135deg, var(--mastic-gold) 25%, transparent 25%) 0 0,
+      linear-gradient(225deg, var(--mastic-gold) 25%, transparent 25%) 0 0;
+    background-size: 4px 4px;
+  }
+  .logo-wrapper::before { left: -4px; }
+  .logo-wrapper::after { right: -4px; transform: scaleX(-1); }
+  .logo-text-inner {
+    border: 1px solid var(--mastic-green);
+    border-radius: 2px;
+    padding: 1px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+  }
+  .logo-brand-name { font-weight: 900; font-size: 7px; color: #143e26; }
+  .logo-sub { font-size: 4.5px; color: var(--mastic-gold); letter-spacing: 0.2px; font-weight: bold; }
+  .brand-title { font-weight: 700; font-size: 1.25rem; color: #fff; letter-spacing: 0.02em; }
+
+  .topnav { display: flex; gap: 24px; flex-wrap: wrap; }
+  .topnav a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-size: 0.92rem;
+    padding-bottom: 6px;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .topnav a:hover,
+  .topnav a.active {
+    color: var(--mastic-gold);
+    border-bottom-color: var(--mastic-gold);
+  }
+
+  /* Hero center */
+  .hero-inner {
+    max-width: 680px;
+    margin: 40px auto 0;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .wrapper-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--mastic-cream);
+    color: #143e26;
+    padding: 8px 18px;
+    border-radius: 4px;
+    border: 2px solid var(--mastic-gold);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    font-family: "Georgia", serif;
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+  .wrapper-badge span { color: var(--mastic-gold); font-size: 0.7rem; }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+    font-weight: 600;
+    font-family: "Georgia", system-ui, serif;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .hero h1 span { color: var(--mastic-gold); font-style: italic; }
+  .hero p {
+    margin: 0 0 24px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .search-row { display: flex; gap: 12px; max-width: 580px; margin: 0 auto; }
+  .search-row input {
+    flex: 1;
+    padding: 13px 16px;
+    border: 0;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--mastic-green), #1c5c36);
+    color: #fff;
+    border: 1px solid var(--mastic-gold);
+    border-radius: 6px;
+    padding: 0 24px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+  }
+  .btn-primary:hover { filter: brightness(1.15); }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 900px;
+    margin: -48px auto 0;
+    position: relative;
+    z-index: 3;
+    background: #fff;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 8px 24px rgba(20, 22, 34, 0.08);
+    overflow: hidden;
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    background: #fff;
+    padding: 20px 12px 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    border-bottom: 3px solid transparent;
+  }
+  .tab .glyph { font-family: ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; color: var(--mastic-green); }
+  .tab.active {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: var(--mastic-green);
+    box-shadow: 0 -4px 18px rgba(20, 22, 34, 0.08);
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Overview content */
+  .content { padding: 24px 36px 40px; }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .toolbar select { border: 0; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(20, 22, 34, 0.04);
+  }
+  .thumb {
+    border-radius: 6px;
+    background: #141622;
+    color: var(--mastic-gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.4;
+    border: 1px solid #232738;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 1.02rem; color: #143e26; }
+  .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .card p { margin: 0 0 12px; font-size: 0.85rem; color: #474d61; line-height: 1.45; }
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .card .btn-primary { height: 34px; padding: 0 16px; font-size: 0.75rem; }
+  .notice {
+    margin-top: 24px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: #f5f6fb;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Handbook view */
+  .handbook-wrap { padding: 32px 36px 48px; max-width: 820px; margin: 0 auto; }
+  .handbook-wrap h1 { font-family: "Georgia", serif; font-size: 2rem; color: #143e26; margin: 0 0 10px; }
+  .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 1rem; }
+  .warning-box {
+    background: #fff5f5;
+    border-left: 4px solid #cc3333;
+    padding: 16px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+    color: #881111;
+  }
+  .warning-box b { color: #cc3333; }
+  .handbook-wrap h2 {
+    font-size: 1.2rem;
+    color: #143e26;
+    margin: 28px 0 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .handbook-wrap pre {
+    background: #141622;
+    color: #9be564;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    margin: 0 0 16px;
+    border: 1px solid #232738;
+  }
+
+  /* Download view */
+  .download-wrap { padding: 48px 36px 64px; max-width: 600px; margin: 0 auto; text-align: center; }
+  .download-wrap h1 { font-family: "Georgia", serif; font-size: 2.2rem; color: #143e26; margin: 0 0 16px; }
+  .download-wrap p { font-size: 1.05rem; line-height: 1.6; color: #474d61; margin-bottom: 24px; }
+  .badge-soon {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 20px;
+    color: #b78103;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .hero { padding: 18px 20px 76px; }
+    .hero.compact { padding-bottom: 28px; }
+    .content, .handbook-wrap, .download-wrap { padding: 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .card { grid-template-columns: 1fr; }
+    .search-row { flex-direction: column; }
+    .btn-primary { width: 100%; }
+  }
 </style>
 </head>
 <body>
-  <p><a href="handbook.html">Handbook</a> | <a href="download.html">Download</a></p>
+  <div class="frame">
+    <header class="hero" id="hero">
+      <div class="topbar">
+        <a class="brand" href="#overview" onclick="showView('overview'); return false;">
+          <div class="logo-wrapper">
+            <div class="logo-text-inner">
+              <span class="logo-brand-name">MASTIC</span>
+              <span class="logo-sub">GUM</span>
+            </div>
+          </div>
+          <span class="brand-title">MasticOS</span>
+        </a>
+        <nav class="topnav">
+          <a class="active" data-nav="overview" href="#overview" onclick="showView('overview'); return false;">Overview</a>
+          <a data-nav="handbook" href="#handbook" onclick="showView('handbook'); return false;">Handbook</a>
+          <a data-nav="download" href="#download" onclick="showView('download'); return false;">Download</a>
+          <a href="https://github.com/aPotaocmd/masticos" target="_blank" rel="noopener">Source</a>
+        </nav>
+      </div>
 
-  <h1>MasticOS</h1>
-  <p>A lightweight, open source-loving OS with the fucts kernel.</p>
-  <p>Based on Linux Mint. Not affiliated with the Linux Mint project.</p>
-  <p><b>Work in progress.</b> Test it in a virtual machine first.</p>
+      <div class="hero-inner" id="heroInner">
+        <div class="wrapper-badge">
+          <span>&#9733;</span> FRESHLY BREWED LINUX <span>&#9733;</span>
+        </div>
+        <h1>Build &amp; run your <span>MasticOS</span> setup</h1>
+        <p>Lightweight Linux Mint-based OS with the fucts kernel &bull; Work in progress, test in a VM first.</p>
+        <form class="search-row" onsubmit="event.preventDefault(); render();">
+          <input id="q" type="search" placeholder="Filter stages, commands, or ISO notes..." aria-label="Filter items">
+          <button class="btn-primary" type="submit">Search</button>
+        </form>
+      </div>
+    </header>
 
-  <h2>Quick handbook</h2>
-  <ul>
-    <li>Update: <code>sudo apt update &amp;&amp; sudo apt upgrade</code></li>
-    <li>Install apps: <code>sudo apt install NAME</code></li>
-    <li>Read the full handbook: <code>lynx /usr/share/masticos/handbook.html</code></li>
-    <li>Power off: <code>poweroff</code></li>
-  </ul>
+    <!-- OVERVIEW VIEW -->
+    <section id="view-overview" class="view active">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-cat="all" role="tab"><span class="glyph">[~]</span>Overview</button>
+        <button class="tab" data-cat="handbook" role="tab"><span class="glyph">tty1</span>Handbook</button>
+        <button class="tab" data-cat="download" role="tab"><span class="glyph">.iso</span>Download</button>
+        <button class="tab" data-cat="kernel" role="tab"><span class="glyph">vmlinuz</span>Kernel</button>
+      </div>
 
-  <p><a href="https://github.com/aPotaocmd/masticos">Source code</a></p>
+      <main class="content">
+        <div class="toolbar">
+          <span id="count">Showing 4 modules</span>
+          <label>Sort by:
+            <select id="sort" onchange="render()">
+              <option value="order">Default order</option>
+              <option value="title">Title (A-Z)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid" id="grid"></div>
+
+        <div class="notice">
+          Based on Linux Mint (not affiliated with the Linux Mint project). Local handbook: <code>lynx /usr/share/masticos/handbook.html</code>
+        </div>
+      </main>
+    </section>
+
+    <!-- HANDBOOK VIEW -->
+    <section id="view-handbook" class="view">
+      <main class="handbook-wrap">
+        <h1>MasticOS Handbook</h1>
+        <p class="subtitle">For 64-bit UEFI PCs with Secure Boot off. These steps are untested, so try them in a virtual machine first.</p>
+
+        <div class="warning-box">
+          <b>WARNING:</b> This erases the whole disk you choose. Back up your files first. Run these from the MasticOS live USB in one terminal.
+        </div>
+
+        <h2>Stage 1: Root and internet</h2>
+        <pre>sudo -i
+ping -c 3 linuxmint.com
+(Wi-Fi: run nmtui)</pre>
+
+        <h2>Stage 2: Choose the disk</h2>
+        <pre>lsblk
+DISK=/dev/sdX
+P1=${DISK}1
+P2=${DISK}2
+(Replace sdX. NVMe uses p1 and p2, like /dev/nvme0n1p1)</pre>
+
+        <h2>Stage 3: Partition (ERASES DISK)</h2>
+        <pre>parted -s $DISK mklabel gpt mkpart ESP fat32 1MiB 513MiB set 1 esp on mkpart root ext4 513MiB 100%</pre>
+
+        <h2>Stage 4: Format</h2>
+        <pre>mkfs.fat -F32 $P1
+mkfs.ext4 $P2</pre>
+
+        <h2>Stage 5: Mount</h2>
+        <pre>mount $P2 /mnt</pre>
+
+        <h2>Stage 6: Copy MasticOS</h2>
+        <pre>unsquashfs -f -d /mnt /cdrom/casper/filesystem.squashfs
+cp /cdrom/casper/vmlinuz /mnt/boot/vmlinuz-$(uname -r)
+mkdir -p /mnt/boot/efi
+mount $P1 /mnt/boot/efi</pre>
+
+        <h2>Stage 7: fstab</h2>
+        <pre>echo "UUID=$(blkid -s UUID -o value $P2) / ext4 defaults 0 1" &gt; /mnt/etc/fstab
+echo "UUID=$(blkid -s UUID -o value $P1) /boot/efi vfat umask=0077 0 1" &gt;&gt; /mnt/etc/fstab</pre>
+
+        <h2>Stage 8: Enter system, make user</h2>
+        <pre>for d in dev dev/pts proc sys run; do mount --bind /$d /mnt/$d; done
+chroot /mnt
+echo masticos &gt; /etc/hostname
+echo "127.0.1.1 masticos" &gt;&gt; /etc/hosts
+adduser yourname
+usermod -aG sudo yourname
+dpkg-reconfigure tzdata</pre>
+
+        <h2>Stage 9: Bootloader</h2>
+        <pre>apt update
+apt purge casper
+apt install grub-efi-amd64
+mkinitramfs -o /boot/initrd.img-$(uname -r) $(uname -r)
+grub-install --target=x86_64-efi --efi-directory=/boot/efi
+update-grub</pre>
+
+        <h2>Stage 10: Reboot</h2>
+        <pre>exit
+umount -R /mnt
+reboot
+(Remove the USB)</pre>
+      </main>
+    </section>
+
+    <!-- DOWNLOAD VIEW -->
+    <section id="view-download" class="view">
+      <main class="download-wrap">
+        <div class="badge-soon">UNDER ACTIVE DEVELOPMENT</div>
+        <h1>Download MasticOS</h1>
+        <p><b>The ISO is coming soon.</b> Build scripts and early live environment testing are underway.</p>
+        <a class="btn-primary" href="https://github.com/aPotaocmd/masticos" target="_blank" rel="noopener">View Source on GitHub</a>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        title: "10-Stage UEFI Install",
+        sub: "64-bit UEFI, Secure Boot off",
+        cat: "handbook",
+        order: 1,
+        thumb: "parted -s\nmklabel gpt",
+        desc: "Partition ESP + ext4, unsquashfs filesystem.squashfs, configure fstab, chroot, and install grub-efi-amd64.",
+        meta: "Target: VM / USB",
+        cta: "Open Handbook",
+        view: "handbook"
+      },
+      {
+        title: "MasticOS ISO Release",
+        sub: "Status: Coming soon",
+        cat: "download",
+        order: 2,
+        thumb: "masticos\nSHA256SUMS",
+        desc: "Tagged ISO images and checksums will be published here once live USB builds pass VM verification.",
+        meta: "Channel: GitHub",
+        cta: "Download Page",
+        view: "download"
+      },
+      {
+        title: "Quick APT & Power",
+        sub: "Base terminal commands",
+        cat: "kernel",
+        order: 3,
+        thumb: "apt update\npoweroff",
+        desc: "Update packages with sudo apt update && sudo apt upgrade, install apps with sudo apt install NAME, or power off.",
+        meta: "Shell: bash",
+        cta: "Read Stages",
+        view: "handbook"
+      },
+      {
+        title: "Source Repository",
+        sub: "aPotaocmd/masticos",
+        cat: "kernel",
+        order: 4,
+        thumb: "fucts\nkernel",
+        desc: "Inspect scripts, kernel notes, and commit history directly on GitHub before flashing bare metal.",
+        meta: "License: OSS",
+        cta: "View Repo",
+        href: "https://github.com/aPotaocmd/masticos"
+      }
+    ];
+
+    let activeCat = "all";
+
+    function showView(name) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+
+      document.querySelectorAll(".topnav a[data-nav]").forEach((a) => {
+        a.classList.toggle("active", a.dataset.nav === name);
+      });
+
+      const hero = document.getElementById("hero");
+      const heroInner = document.getElementById("heroInner");
+      if (name === "overview") {
+        hero.classList.remove("compact");
+        heroInner.style.display = "";
+      } else {
+        hero.classList.add("compact");
+        heroInner.style.display = "none";
+      }
+
+      if (location.hash !== "#" + name) {
+        history.replaceState(null, "", "#" + name);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    function render() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const sort = document.getElementById("sort").value;
+
+      let list = ITEMS.filter((item) => {
+        const catOk = activeCat === "all" || item.cat === activeCat;
+        const text = `${item.title} ${item.sub} ${item.desc} ${item.meta}`.toLowerCase();
+        return catOk && (!q || text.includes(q));
+      });
+
+      if (sort === "title") {
+        list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+      } else {
+        list = [...list].sort((a, b) => a.order - b.order);
+      }
+
+      document.getElementById("count").textContent = `Showing ${list.length} module${list.length === 1 ? "" : "s"}`;
+      document.getElementById("grid").innerHTML = list.map((item) => {
+        const btn = item.view
+          ? `<a class="btn-primary" href="#${item.view}" onclick="showView('${item.view}'); return false;">${item.cta}</a>`
+          : `<a class="btn-primary" href="${item.href}" target="_blank" rel="noopener">${item.cta}</a>`;
+        return `
+          <article class="card">
+            <div class="thumb">${item.thumb.replace(/\n/g, "<br>")}</div>
+            <div>
+              <h3>${item.title}</h3>
+              <div class="meta">${item.sub}</div>
+              <p>${item.desc}</p>
+              <div class="card-foot">
+                <span>${item.meta}</span>
+                ${btn}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Load initial view from URL hash if present
+    const initial = location.hash.replace("#", "");
+    if (["overview", "handbook", "download"].includes(initial)) {
+      showView(initial);
+    }
+    render();
+  </script>
 </body>
 </html>
